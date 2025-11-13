@@ -1,0 +1,23 @@
+# Self-check configuration for this action's own dependencies
+packages:
+  - name: "Go (go.mod)"
+    product: "go"
+    source:
+      type: "regex"
+      path: "go.mod"
+      pattern: '^go ([0-9.]+)'
+
+  - name: "Go (Dockerfile)"
+    product: "go"
+    source:
+      type: "regex"
+      path: "Dockerfile"
+      pattern: 'FROM golang:([0-9.]+)'
+
+  - name: "Alpine Linux"
+    product: "alpine"
+    source:
+      type: "regex"
+      path: "Dockerfile"
+      pattern: 'FROM alpine:([0-9.]+|latest)'
+

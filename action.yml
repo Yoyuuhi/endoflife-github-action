@@ -1,0 +1,35 @@
+name: 'End-of-Life GitHub Action'
+description: 'Check package versions against endoflife.date with YAML configuration'
+author: ra kisho (ra_kisho@cyberagent.co.jp)
+
+branding:
+  icon: 'alert-circle'
+  color: 'orange'
+
+inputs:
+  config_file:
+    description: 'Path to YAML configuration file'
+    required: false
+    default: '.github/eol-config.yaml'
+  output_file:
+    description: 'Output markdown report file path'
+    required: false
+    default: 'eol-report.md'
+
+outputs:
+  has_eol:
+    description: 'Whether any package is EOL (true/false)'
+  report_path:
+    description: 'Path to generated report file'
+  eol_packages:
+    description: 'JSON array of EOL package names'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  args:
+    - '--config'
+    - ${{ inputs.config_file }}
+    - '--output'
+    - ${{ inputs.output_file }}
+

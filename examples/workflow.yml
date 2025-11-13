@@ -1,0 +1,86 @@
+# Example GitHub Actions Workflow for EOL Check
+# Place this file in: .github/workflows/eol-check.yml
+
+name: End-of-Life Check
+
+on:
+  schedule:
+    # Run every Monday at 9:00 UTC
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'go.mod'
+      - '**/Dockerfile'
+      - '.github/eol-config.yaml'
+      - '.github/workflows/eol-check.yml'
+
+jobs:
+  check-eol:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Run EOL Check
+        id: eol-check
+        uses: your-org/endoflife-github-action@v1
+        with:
+          config_file: '.github/eol-config.yaml'
+          output_file: 'eol-report.md'
+
+      - name: Upload Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: eol-report
+          path: eol-report.md
+          retention-days: 7
+
+      - name: Add Report to Summary
+        run: |
+          cat eol-report.md >> $GITHUB_STEP_SUMMARY
+
+      - name: Create or Update Issue
+        if: steps.eol-check.outputs.has_eol == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const title = '🚨 バージョンが End-of-Life になっています';
+            const body = fs.readFileSync('eol-report.md', 'utf8');
+            
+            // Search for existing EOL issue
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: ['eol', 'dependencies']
+            });
+            
+            const existingIssue = issues.data.find(issue => issue.title === title);
+            
+            if (existingIssue) {
+              // Update existing issue
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existingIssue.number,
+                body: body
+              });
+              console.log(`Updated issue #${existingIssue.number}`);
+            } else {
+              // Create new issue
+              const newIssue = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: title,
+                body: body,
+                labels: ['eol', 'dependencies', 'security']
+              });
+              console.log(`Created issue #${newIssue.data.number}`);
+            }
+

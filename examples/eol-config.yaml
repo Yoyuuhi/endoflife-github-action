@@ -1,0 +1,53 @@
+# Example EOL Check Configuration
+# This file defines packages to check against endoflife.date
+
+packages:
+  # Check Go version from go.mod file
+  - name: "Go (go.mod)"
+    product: "go"
+    source:
+      type: "regex"
+      path: "go.mod"
+      pattern: '^go ([0-9.]+)'
+
+  # Check Go version from Dockerfile
+  - name: "Go (Dockerfile)"
+    product: "go"
+    source:
+      type: "regex"
+      path: "build/package/docker/app/Dockerfile"
+      pattern: 'FROM golang:([0-9.]+)'
+    # Transform full version (e.g., 1.20.5) to major.minor (1.20)
+    version_transform: "major.minor"
+
+  # Check Debian version from Dockerfile
+  - name: "Debian"
+    product: "debian"
+    source:
+      type: "regex"
+      path: "build/package/docker/app/Dockerfile"
+      pattern: 'FROM.*debian([0-9]+)'
+
+  # Example: Check version from YAML file
+  # - name: "Prometheus"
+  #   product: "prometheus"
+  #   source:
+  #     type: "yaml"
+  #     path: "helm/values.yaml"
+  #     key: "image.tag"
+
+  # Example: Check version from JSON file
+  # - name: "Node.js"
+  #   product: "nodejs"
+  #   source:
+  #     type: "json"
+  #     path: "package.json"
+  #     key: "engines.node"
+
+  # Example: Check version directly
+  # - name: "Python"
+  #   product: "python"
+  #   source:
+  #     type: "direct"
+  #     version: "3.11"
+

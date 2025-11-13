@@ -54,7 +54,7 @@ jobs:
       
       - name: Run EOL Check
         id: eol-check
-        uses: Yoyuuhi/endoflife-github-action@v1
+        uses: Yoyuuhi/endoflife-github-action@v0.0.1
         with:
           config_file: '.github/eol-config.yaml'
       
@@ -167,7 +167,7 @@ version_transform: "major"        # 1.20.5 → 1
 ```yaml
 - name: Run EOL Check
   id: eol-check
-  uses: Yoyuuhi/endoflife-github-action@v1
+  uses: Yoyuuhi/endoflife-github-action@v0.0.1
 
 - name: Show Report
   run: cat eol-report.md >> $GITHUB_STEP_SUMMARY
@@ -178,7 +178,7 @@ version_transform: "major"        # 1.20.5 → 1
 ```yaml
 - name: Run EOL Check
   id: eol-check
-  uses: Yoyuuhi/endoflife-github-action@v1
+  uses: Yoyuuhi/endoflife-github-action@v0.0.1
 
 - name: Create Issue
   if: steps.eol-check.outputs.has_eol == 'true'
@@ -202,7 +202,7 @@ version_transform: "major"        # 1.20.5 → 1
 ```yaml
 - name: Run EOL Check
   id: eol-check
-  uses: Yoyuuhi/endoflife-github-action@v1
+  uses: Yoyuuhi/endoflife-github-action@v0.0.1
 
 - name: Fail if EOL
   if: steps.eol-check.outputs.has_eol == 'true'
@@ -216,7 +216,7 @@ version_transform: "major"        # 1.20.5 → 1
 ```yaml
 - name: Run EOL Check
   id: eol-check
-  uses: Yoyuuhi/endoflife-github-action@v1
+  uses: Yoyuuhi/endoflife-github-action@v0.0.1
 
 - name: Notify Slack
   if: steps.eol-check.outputs.has_eol == 'true'
@@ -336,7 +336,7 @@ If you have an existing EOL check workflow with bash scripts:
 
 **After**: Single action call with config
 ```yaml
-- uses: Yoyuuhi/endoflife-github-action@v1
+- uses: Yoyuuhi/endoflife-github-action@v0.0.1
   with:
     config_file: '.github/eol-config.yaml'
 ```
